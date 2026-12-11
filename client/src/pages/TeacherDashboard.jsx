@@ -44,6 +44,17 @@ export default function TeacherDashboard() {
         </button>
       </header>
 
+      {classes !== null && !error && (
+        <section className="grid-4" aria-label="Dashboard overview">
+          {[['Lab classes', classes.length], ['Student enrolments', classes.reduce((n,c) => n + (Number(c.studentCount) || 0), 0)], ['Pending reviews', classes.reduce((n,c) => n + (Number(c.toReview) || 0), 0)], ['Active sessions', classes.filter(c => c.liveSession).length]].map(([label, value]) => (
+            <div className="card dashboard-stat" key={label}>
+              <div className="muted">{label}</div>
+              <div className="stat-value">{value}</div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {error && <div className="error" role="alert">{error}</div>}
 
       {showNew && (
