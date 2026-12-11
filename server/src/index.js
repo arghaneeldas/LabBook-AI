@@ -11,7 +11,18 @@ import runRoutes from './routes/run.js';
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+// Allow only explicitly configured frontend origins.
+const allowedOrigins = new Set(
+  [process.env.CLIENT_URL || 'http://localhost:5173', process.env.PREVIEW_CLIENT_URLS || '']
+    .flatMap((value) => value.split(','))
+    .map((value) => value.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+);
+app.use(cors({
+  origin(origin, callback) {
+    callback(null, !origin || allowedOrigins.has(origin));
+  },
+}));
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
