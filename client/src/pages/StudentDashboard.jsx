@@ -72,6 +72,17 @@ export default function StudentDashboard() {
         </button>
       </header>
 
+      {classes !== null && !error && (
+        <section className="grid-4" aria-label="Dashboard overview">
+          {[['Joined classes', classes.length], ['Total records', records.length], ['Approved records', records.filter(r => r.status === 'approved').length], ['Awaiting review', records.filter(r => r.status === 'submitted').length]].map(([label, value]) => (
+            <div className="card dashboard-stat" key={label}>
+              <div className="muted">{label}</div>
+              <div className="stat-value">{value}</div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {error && <div className="error" role="alert">{error}</div>}
 
       {showJoin && (
