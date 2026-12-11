@@ -1,4 +1,4 @@
-// Runs code in a sandbox using Judge0 (https://judge0.com).
+// Runs code in a remote sandbox using Judge0 or OnlineCompiler's compatible API.
 // Student code NEVER runs directly on our server.
 
 const LANGUAGE_IDS = {
@@ -11,8 +11,8 @@ const LANGUAGE_IDS = {
 
 export function isRunnerConfigured() {
   const url = process.env.JUDGE0_URL || '';
-  // RapidAPI needs a key; a self-hosted URL doesn't
-  return Boolean(url) && (Boolean(process.env.JUDGE0_KEY) || !url.includes('rapidapi.com'));
+  const requiresKey = url.includes('rapidapi.com') || url.includes('onlinecompiler.io');
+  return Boolean(url) && (Boolean(process.env.JUDGE0_KEY) || !requiresKey);
 }
 
 const b64 = (s) => Buffer.from(s ?? '', 'utf8').toString('base64');
@@ -25,8 +25,12 @@ export async function runCode({ language, code, stdin }) {
   const base = process.env.JUDGE0_URL.replace(/\/$/, '');
   const headers = { 'Content-Type': 'application/json' };
   if (process.env.JUDGE0_KEY) {
-    headers['X-RapidAPI-Key'] = process.env.JUDGE0_KEY;
-    headers['X-RapidAPI-Host'] = new URL(base).host;
+    if (new URL(base).hostname === 'api.onlinecompiler.io') {
+      headers['X-Auth-Token'] = process.env.JUDGE0_KEY;
+    } else {
+      headers['X-RapidAPI-Key'] = process.env.JUDGE0_KEY;
+      headers['X-RapidAPI-Host'] = new URL(base).host;
+    }
   }
 
   const controller = new AbortController();
@@ -53,8 +57,7 @@ export async function runCode({ language, code, stdin }) {
   }
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    console.error('Judge0 error', response.status, text.slice(0, 300));
+    console.error('Code runner error', response.status);
     throw Object.assign(new Error(`Code runner error (${response.status})`), { status: 502, expose: true });
   }
 
