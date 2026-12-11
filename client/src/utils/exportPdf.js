@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { autoTable } from 'jspdf-autotable';
 import { COLLEGE_NAME, dateTimeOf, slashDate } from './format.js';
 
 const MARGIN = 50;
