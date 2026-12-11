@@ -1,157 +1,233 @@
-# LabBook AI – Smart Digital Lab Record & Review System
+<div align="center">
 
-Students write and run their lab programs in the browser, export them as a proper lab record
-(PDF / Word, output on the left page and program on the right), and submit them day-wise.
-Teachers review each lab day, see which outputs are **verified**, which work was done **in the lab**,
-and which submissions look **copied**.
+# LabBook AI
 
-**Stack:** React (Vite) · Node.js + Express · MongoDB (Mongoose) · JWT · Judge0 · jsPDF · docx
+### Smart Digital Lab Record & Review System
 
----
+**Write. Execute. Document. Submit. Review.**
 
-## What's built (Phase 1 + 2)
+A browser-based academic lab management platform that connects students and teachers through a single digital workflow.
 
-| Feature | Where |
-|---|---|
-| Student / teacher accounts (teachers need an invite code) | `server/src/routes/auth.js` |
-| Classes with join codes | `server/src/routes/classrooms.js` |
-| Record editor: code editor, input, output, aim, algorithm, result, auto-save | `client/src/pages/RecordEditor.jsx` |
-| **Run** button – code runs in the Judge0 sandbox, output saved as **Verified** | `server/src/routes/run.js`, `services/judge0.js` |
-| Verified mark is removed if code/input/output is changed after the run | `server/src/routes/records.js` (PUT) |
-| **Lab session codes** – teacher shows a 4-letter code; submitting with it = **In-lab**, without = **Late** | `server/src/routes/sessions.js` |
-| PDF / Word export, *book spread* or *single page*, plus full record book | `client/src/utils/exportPdf.js`, `exportDocx.js` |
-| Day-wise teacher view with filters, search and bulk approve | `client/src/pages/DaySubmissions.jsx` |
-| **Copy detection** – ignores comments, spacing and renamed variables | `server/src/services/similarity.js` |
-| Review: marks, feedback, approve / request changes, next student | `client/src/pages/ReviewRecord.jsx` |
-| Marks sheet download (CSV, opens in Excel) | `GET /api/classrooms/:id/marks.csv` |
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-LabBook%20AI-2563EB?style=for-the-badge)](https://lab-book-ai.vercel.app/)
+[![Student Portal](https://img.shields.io/badge/Student-Portal-059669?style=for-the-badge)](https://lab-book-ai.vercel.app/student/login)
+[![Teacher Portal](https://img.shields.io/badge/Teacher-Portal-7C3AED?style=for-the-badge)](https://lab-book-ai.vercel.app/teacher/login)
 
-**Phase 3 (next):** Gemini AI pre-review, viva questions, AI "explain my error".
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 
----
+</div>
 
-## 1. What you need
+## Overview
 
-- **Node.js 18 or newer** – check with `node -v`
-- **MongoDB** – either
-  - installed locally ([MongoDB Community](https://www.mongodb.com/try/download/community)), or
-  - a free cloud database on [MongoDB Atlas](https://www.mongodb.com/atlas) (copy its connection string)
-- *(Optional)* **Judge0** for the Run button – a free RapidAPI key for
-  [Judge0 CE](https://rapidapi.com/judge0-official/api/judge0-ce), or a self-hosted Judge0 (Docker).
-  Without it, everything works but outputs are typed in and marked **Manual**.
+LabBook AI replaces repetitive handwritten lab record preparation with a digital workspace for programming experiments, verified outputs, formatted documentation and teacher evaluation. It is designed for academic programming laboratories, including the Department of CSE at Atria Institute of Technology.
 
-## 2. Set up the backend
+## Key features
+
+| Student workspace | Teacher workspace |
+| --- | --- |
+| Separate login and registration | Invite-code protected registration |
+| Join classrooms using a class code | Create and manage classrooms |
+| Monaco code editor with custom input | Start timed lab sessions |
+| Aim, algorithm, code, output and result | Day-wise submission dashboard |
+| Automatic saving and verified execution | Similarity flags and submission filters |
+| PDF and Word record exports | Marks, feedback and approval |
+| Submit records for review | Bulk approval and CSV marks export |
+
+Student and teacher sessions can run independently in separate browser tabs using session storage.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Student joins classroom] --> B[Write lab record]
+    B --> C[Run code remotely]
+    C --> D[Review output and export]
+    D --> E[Submit record]
+    E --> F[Teacher reviews submission]
+    F --> G[Marks and feedback]
+    F --> H[Request changes]
+    H --> B
+```
+
+### Code execution
+
+The application supports C, C++, Java, Python and JavaScript through a remote Judge0-compatible execution service. The deployed integration uses OnlineCompiler.io. Student code does not execute directly on the application server. Java programs should use the class name `Main`.
+
+### Academic integrity
+
+- **Verified output:** execution results are associated with code and input hashes. Editing the code, input or output invalidates verification.
+- **In-lab submission:** a valid teacher session code identifies work submitted during an active lab session; submissions without it are marked Late.
+- **Similarity detection:** normalized code tokens are compared using five-token windows and Jaccard similarity. Scores of 80% or higher are flagged for teacher review. Similarity is an indicator, not proof of plagiarism.
+
+### Record exports
+
+Download individual experiments or a complete record book in PDF or Word format, with book-spread and single-page layouts.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    S[Student portal] --> UI[React and Monaco Editor]
+    T[Teacher portal] --> UI
+    UI -->|HTTPS / REST / JWT| API[Node.js and Express API]
+    API --> DB[(MongoDB Atlas)]
+    API --> RUN[OnlineCompiler / Judge0 API]
+    API --> CHECK[Similarity and verification services]
+    UI --> DOC[PDF and Word exports]
+```
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 18, Vite 8, React Router 7 |
+| Code editor | Monaco Editor |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose 9 |
+| Authentication | JWT, bcryptjs, role checks |
+| Execution | OnlineCompiler.io / Judge0-compatible API |
+| Document generation | jsPDF 4, AutoTable 5, docx |
+| Deployment | Vercel, Render, MongoDB Atlas |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22.12 or newer (Node.js 22 LTS recommended)
+- npm and Git
+- MongoDB Community or MongoDB Atlas
+- Optional code-runner API credentials
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/arghaneeldas/LabBook-AI.git
+cd LabBook-AI
+```
+
+### 2. Configure the backend
 
 ```bash
 cd server
-npm install
-cp .env.example .env        # Windows: copy .env.example .env
+npm ci
+cp .env.example .env
 ```
 
-Open `server/.env` and set at least:
+Edit `server/.env`:
 
-```
-MONGO_URI=mongodb://127.0.0.1:27017/labbook      # or your Atlas connection string
-JWT_SECRET=any-long-random-text
-TEACHER_INVITE_CODE=COLLEGE-TEACHER-2026
-JUDGE0_KEY=your-rapidapi-key                     # optional
+```dotenv
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/labbook
+JWT_SECRET=replace_with_a_long_random_secret
+CLIENT_URL=http://localhost:5173
+TEACHER_INVITE_CODE=replace_with_private_invite_code
+JUDGE0_URL=https://api.onlinecompiler.io/api/judge0
+JUDGE0_KEY=replace_with_your_api_key
 ```
 
-Load demo data (optional, **deletes existing data**), then start the server:
+Without a configured runner, students can enter manual outputs. Keep all secrets outside version control.
 
 ```bash
-npm run seed
-npm run dev          # API on http://localhost:5000
+npm run dev
 ```
 
-## 3. Set up the frontend
+### 3. Configure the frontend
 
-In a second terminal:
+Open a second terminal from the repository root:
 
 ```bash
 cd client
-npm install
-cp .env.example .env        # sets the college name printed on records
-npm run dev                 # open http://localhost:5173
+npm ci
+cp .env.example .env
+npm run dev
 ```
 
-## 4. Try it (after `npm run seed`)
+Visit http://localhost:5173. Set `VITE_API_URL` when using a separately hosted API and `VITE_COLLEGE_NAME` to customize exported records.
 
-| Role | Login | Password |
-|---|---|---|
-| Teacher | `teacher@labbook.test` | `teacher123` |
-| Student | `1AT24CS025` (or any seeded USN) | `student123` |
-
-Class join code: **DSLCSA**
-
-**A full lab-day demo:**
-1. Log in as the **teacher** → open *Data Structures Lab* → **Start lab session** (Exp 7). Note the 4-letter code.
-2. In another browser / incognito window, log in as a **student** → **Start today's record**.
-3. Write the program, press **Run code** (needs Judge0) or type the output, fill in Aim / Algorithm / Result.
-4. **Preview & export** → download the PDF or Word file.
-5. **Submit for review** → enter the session code → *In-lab*.
-6. Back as the teacher → **Open day** → see Verified / In-lab / similarity → **Review** → give marks → Approve.
-7. Log in as a couple more students and paste the same code → the teacher sees them **flagged as similar**.
-
----
+> **Demo data:** `npm run seed` in the server directory deletes existing data. Use only against a disposable local database, never production.
 
 ## Project structure
 
-```
-labbook-ai/
-├── server/                         Node + Express API
-│   ├── .env.example
-│   └── src/
-│       ├── index.js                starts the server, connects MongoDB
-│       ├── seed.js                 demo data
-│       ├── models/                 User, Classroom, Record, LabSession
-│       ├── middleware/auth.js      JWT login check, role check
-│       ├── routes/                 auth, classrooms, sessions, records, run
-│       ├── services/               judge0.js (sandbox runner), similarity.js (copy check)
-│       └── utils/                  helpers, error handling
-└── client/                         React + Vite
-    └── src/
-        ├── App.jsx                 page routes
-        ├── api.js                  all calls to the backend
-        ├── context/AuthContext.jsx who is logged in
-        ├── pages/                  Login, Register, dashboards, class pages,
-        │                           RecordEditor, ExportPreview, DaySubmissions, ReviewRecord
-        ├── components/             Layout (sidebar), badges, RecordDocument (paper layout)
-        └── utils/                  exportPdf.js, exportDocx.js, format.js
+```text
+LabBook-AI/
+├── client/
+│   ├── src/
+│   │   ├── components/       Shared UI and record layout
+│   │   ├── context/          Authentication state
+│   │   ├── pages/            Portals, dashboards and lab workflows
+│   │   ├── utils/            PDF and Word export utilities
+│   │   ├── api.js            API client
+│   │   └── App.jsx           Application routes
+│   └── .env.example
+├── server/
+│   ├── src/
+│   │   ├── models/           Database schemas
+│   │   ├── middleware/       Authentication and role checks
+│   │   ├── routes/           REST API endpoints
+│   │   ├── services/         Code runner and similarity detection
+│   │   ├── utils/            Shared helpers
+│   │   ├── index.js          Server entry point
+│   │   └── seed.js           Demo data
+│   └── .env.example
+└── README.md
 ```
 
 ## API overview
 
-| Method | Path | Who | What |
-|---|---|---|---|
-| POST | `/api/auth/register` · `/login` | all | sign up / log in (USN or email) |
-| GET | `/api/classrooms` | all | my classes |
-| POST | `/api/classrooms` · `/join` | teacher · student | create class · join with code |
-| GET | `/api/classrooms/:id/days` | teacher | lab days + stats |
-| GET | `/api/classrooms/:id/days/:date` | teacher | every student's submission that day + similarity |
-| GET | `/api/classrooms/:id/marks.csv` | teacher | marks sheet |
-| GET/POST | `/api/classrooms/:id/session` (`/end`) | teacher (students see it without the code) | lab session |
-| GET | `/api/records/mine` · `/book` | student | my records · record book |
-| POST | `/api/records` | student | start a record |
-| GET/PUT | `/api/records/:id` | owner / teacher | open · auto-save |
-| POST | `/api/records/:id/submit` | student | submit (with session code) |
-| POST | `/api/records/:id/review` · `/bulk-approve` | teacher | approve / request changes |
-| POST | `/api/run` | student | run code in Judge0 |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/register`, `/api/auth/login` | Account registration and login |
+| GET / POST | `/api/classrooms` | List or create classrooms |
+| POST | `/api/classrooms/join` | Join classroom |
+| GET | `/api/classrooms/:id/days` | Lab-day overview |
+| GET | `/api/classrooms/:id/days/:date` | Day-wise submissions |
+| GET / POST | `/api/classrooms/:id/session` | Lab session |
+| GET | `/api/classrooms/:id/marks.csv` | Export marks |
+| GET | `/api/records/mine` | Student records |
+| POST | `/api/records` | Create record |
+| GET / PUT | `/api/records/:id` | Read or update record |
+| POST | `/api/records/:id/submit` | Submit for review |
+| POST | `/api/records/:id/review` | Teacher evaluation |
+| POST | `/api/run` | Remote code execution |
 
-## How the key checks work
+## Deployment
 
-- **Verified output:** the server runs the code in Judge0 and saves the output together with a hash of the
-  code and input. If the student later edits the code, input or output, the hashes no longer match and the
-  output becomes **Manual**.
-- **In-lab:** the teacher's session code is only valid while the session is open (2–4 hours). Submitting
-  without it is allowed but marked **Late**.
-- **Copy detection:** code is turned into tokens (variable names → `ID`, numbers → `N`, comments removed) and
-  compared in 5-token windows (Jaccard similarity), the same idea as MOSS. 80% or more is flagged.
-  Renaming variables or adding comments doesn't hide copying.
+| Service | Configuration |
+| --- | --- |
+| Vercel | Root: `client`; build: `npm run build`; output: `dist`; Node.js 22.x |
+| Render | Root: `server`; build: `npm ci`; start: `npm start`; Node.js 22.x |
+| MongoDB Atlas | Configure database access and network permissions |
 
-## Troubleshooting
+Set `VITE_API_URL` on Vercel to the backend origin, and `CLIENT_URL` on Render to the frontend origin. Configure database and runner credentials on Render only. Free hosting may introduce a cold-start delay.
 
-- **"Cannot reach the server"** – the backend isn't running, or isn't on port 5000.
-- **"Could not connect to MongoDB"** – start MongoDB, or check `MONGO_URI`.
-- **Run button greyed out** – `JUDGE0_KEY` / `JUDGE0_URL` not set in `server/.env` (restart the server after editing).
-- **Java programs** – the class must be called `Main` (Judge0 rule).
-# LabBook-AI
+## Security and maintenance
+
+- Role-specific authentication and independent browser-tab sessions.
+- Remote sandbox execution with execution limits.
+- Dependency remediation completed in [PR #4](https://github.com/arghaneeldas/LabBook-AI/pull/4); both npm audits reported zero findings at the time of the update.
+- Run `npm audit` in both packages regularly. A clean audit does not establish complete application security.
+
+## Roadmap
+
+- Gemini-powered pre-review and feedback
+- AI-generated viva questions
+- AI-assisted error explanations
+- Performance and bundle-size optimization
+
+AI-assisted features are planned, not currently implemented.
+
+## Contributing
+
+Report bugs or suggest improvements through [GitHub Issues](https://github.com/arghaneeldas/LabBook-AI/issues). For code contributions, create a feature branch and submit a pull request with a clear description and testing notes.
+
+---
+
+<div align="center">
+
+**LabBook AI — Bringing academic lab workflows into the digital era.**
+
+[Live application](https://lab-book-ai.vercel.app/) · [Repository](https://github.com/arghaneeldas/LabBook-AI)
+
+</div>
