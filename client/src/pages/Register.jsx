@@ -3,14 +3,14 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AuthBrand } from './Login.jsx';
 
-export default function Register() {
+export default function Register({ role }) {
   const { user, register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ role: 'student', name: '', rollNo: '', email: '', department: 'CSE', password: '', teacherCode: '' });
+  const [form, setForm] = useState({ role, name: '', rollNo: '', email: '', department: 'CSE', password: '', teacherCode: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user?.role === role) return <Navigate to="/" replace />;
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const isStudent = form.role === 'student';
@@ -35,14 +35,7 @@ export default function Register() {
       <div className="auth-form-wrap">
         <form className="auth-form" onSubmit={onSubmit}>
           <h1 style={{ fontSize: 26 }}>Create your account</h1>
-          <div className="segmented" role="group" aria-label="I am a">
-            <button type="button" className={isStudent ? 'on' : ''} onClick={() => setForm({ ...form, role: 'student' })}>
-              Student
-            </button>
-            <button type="button" className={!isStudent ? 'on' : ''} onClick={() => setForm({ ...form, role: 'teacher' })}>
-              Teacher
-            </button>
-          </div>
+          <p className="muted">{isStudent ? "Student registration" : "Teacher registration"}</p>
           {error && <div className="error" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="name">Full name</label>
@@ -77,7 +70,7 @@ export default function Register() {
             {busy ? 'Creating…' : 'Create account'}
           </button>
           <p className="muted" style={{ margin: 0, textAlign: 'center' }}>
-            Already have an account? <Link to="/login" style={{ fontWeight: 600 }}>Sign in</Link>
+            Already have an account? <Link to={`/${role}/login`} style={{ fontWeight: 600 }}>Sign in</Link>
           </p>
         </form>
       </div>

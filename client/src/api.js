@@ -2,12 +2,12 @@
 const BASE = `${import.meta.env.VITE_API_URL || ''}/api`;
 
 export function getToken() {
-  return localStorage.getItem('labbook_token');
+  return sessionStorage.getItem('labbook_token');
 }
 
 export function setToken(token) {
-  if (token) localStorage.setItem('labbook_token', token);
-  else localStorage.removeItem('labbook_token');
+  if (token) sessionStorage.setItem('labbook_token', token);
+  else sessionStorage.removeItem('labbook_token');
 }
 
 export async function api(path, { method = 'GET', body } = {}) {

@@ -16,8 +16,9 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  async function login(identifier, password) {
+  async function login(identifier, password, role) {
     const d = await api('/auth/login', { method: 'POST', body: { identifier, password } });
+    if (d.user.role !== role) throw new Error('Please use the correct account portal.');
     setToken(d.token);
     setUser(d.user);
     return d.user;
