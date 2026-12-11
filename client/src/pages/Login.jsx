@@ -21,7 +21,7 @@ export function AuthBrand() {
   );
 }
 
-export default function Login() {
+export default function Login({ role }) {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
@@ -29,14 +29,14 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user?.role === role) return <Navigate to="/" replace />;
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
-      await login(identifier.trim(), password);
+      await login(identifier.trim(), password, role);
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -51,13 +51,13 @@ export default function Login() {
       <div className="auth-form-wrap">
         <form className="auth-form" onSubmit={onSubmit}>
           <div>
-            <h1 style={{ fontSize: 26 }}>Welcome back</h1>
+            <h1 style={{ fontSize: 26 }}>{role === 'teacher' ? 'Teacher login' : 'Student login'}</h1>
             <p className="muted" style={{ margin: '6px 0 0' }}>Sign in to continue to your lab classes.</p>
           </div>
           {error && <div className="error" role="alert">{error}</div>}
           <div className="field">
-            <label htmlFor="identifier">USN or college email</label>
-            <input id="identifier" className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="1AT24CS025" autoComplete="username" required />
+            <label htmlFor="identifier">{role === "teacher" ? "College email" : "USN or college email"}</label>
+            <input id="identifier" className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder={role === "teacher" ? "College email" : "1AT24CS025"} autoComplete="username" required />
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>
@@ -66,8 +66,9 @@ export default function Login() {
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
+          <Link to="/login">← Choose another portal</Link>
           <p className="muted" style={{ margin: 0, textAlign: 'center' }}>
-            New here? <Link to="/register" style={{ fontWeight: 600 }}>Create an account</Link>
+            New here? <Link to={`/${role}/register`} style={{ fontWeight: 600 }}>Create an account</Link>
           </p>
         </form>
       </div>
